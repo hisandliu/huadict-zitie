@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>华典字帖 · App 首页原型</title>
+<style>
+@font-face{font-family:"KaiS";src:url("assets/kai-s.woff2") format("woff2");font-display:swap;}
+@font-face{font-family:"KaiT";src:url("assets/kai-t.woff2") format("woff2");font-display:swap;}
+@font-face{font-family:"PinyinSans";src:url("assets/pinyin.woff2") format("woff2");font-display:swap;}
+
+:root{
+  --accent:#0A59F7;
+  --bg:#F8F9FA;
+  --surface:#FFFFFF;
+  --text:#1C1C1E;
+  --text-2:rgba(60,60,67,.62);
+  --text-3:rgba(60,60,67,.36);
+  --tile-bg:rgba(10,89,247,.045);
+  --tile-line:rgba(10,89,247,.13);
+  --chip-bg:rgba(60,60,67,.052);
+  --chip-line:rgba(60,60,67,.075);
+  --card-shadow:0 1px 2px rgba(22,32,54,.05),0 12px 28px rgba(10,89,247,.07);
+}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;overflow-x:clip;}
+body{
+  min-height:100vh;
+  background:var(--bg);
+  color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Helvetica Neue","Noto Sans SC","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+/* AppBackground：顶部与底部带主题色晕染 */
+body::before{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(180deg,rgba(10,89,247,.094) 0%,rgba(128,128,128,.07) 18%,rgba(128,128,128,0) 52%,rgba(10,89,247,.059) 100%);
+}
+button{font:inherit;color:inherit;}
+
+/* ---------- page shell（手机单栏 → 平板自适应） ---------- */
+.app{
+  width:100%;max-width:676px;margin:0 auto;
+  padding:0 18px calc(24px + env(safe-area-inset-bottom));
+}
+.app-header{
+  position:sticky;top:0;z-index:20;
+  display:grid;grid-template-columns:1fr auto 1fr;align-items:center;
+  min-height:46px;
+  padding:calc(12px + env(safe-area-inset-top)) 0 8px;
+}
+/* 导航栏毛玻璃底：铺满视口宽度，居中单栏时左右不出硬边 */
+.app-header::before{
+  content:"";position:absolute;top:0;bottom:0;left:50%;width:100vw;transform:translateX(-50%);
+  z-index:-1;pointer-events:none;
+  background:linear-gradient(180deg,rgba(247,249,252,.94) 0%,rgba(247,249,252,.82) 76%,rgba(247,249,252,0) 100%);
+  -webkit-backdrop-filter:blur(16px) saturate(160%);
+  backdrop-filter:blur(16px) saturate(160%);
+}
+.app-header h1{margin:0;font-size:17px;font-weight:600;letter-spacing:.2px;color:var(--text);}
+.header-left{justify-self:start;display:flex;}
+.header-right{justify-self:end;display:flex;gap:8px;}
+.icon-tile{
+  appearance:none;border:0;padding:0;cursor:pointer;
+  width:42px;height:42px;border-radius:15px;
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(255,255,255,.94);color:#333;
+  box-shadow:0 3px 14px rgba(0,0,0,.045),0 1px 2px rgba(0,0,0,.04);
+  transition:transform .12s ease,opacity .12s ease;
+}
+.icon-tile:active{transform:scale(.94);opacity:.86;}
+.icon-tile svg{width:21px;height:21px;display:block;}
+
+.content{
+  padding-top:4px;
+  display:flex;flex-direction:column;gap:20px;
+}
+
+/* ---------- current list card ---------- */
+.current-card{
+  background:var(--surface);border-radius:22px;padding:16px 16px 15px;
+  border:1px solid rgba(255,255,255,.9);
+  box-shadow:var(--card-shadow);
+}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.card-title{margin:0;font-size:15px;font-weight:600;letter-spacing:.1px;}
+.link-btn{
+  appearance:none;border:0;padding:0;margin:0;background:none;cursor:pointer;
+  display:inline-flex;align-items:center;gap:1px;
+  color:var(--accent);font-size:15px;line-height:22px;
+}
+.link-btn:active{opacity:.55;}
+.link-btn svg{width:11px;height:11px;display:block;}
+.link-btn.small{font-size:14px;}
+.card-sub{margin-top:2px;font-size:12px;line-height:17px;color:var(--text-2);}
+.tiles{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin-top:12px;}
+.tile{
+  aspect-ratio:1;border-radius:11px;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--tile-bg);border:1px solid var(--tile-line);
+  font-family:"KaiS",serif;font-size:21px;line-height:1;color:var(--text);
+  padding-bottom:1px;
+}
+.primary-btn{
+  appearance:none;border:0;cursor:pointer;
+  width:100%;height:52px;margin-top:14px;border-radius:16px;
+  background:var(--accent);color:#fff;
+  font-size:17px;font-weight:500;letter-spacing:.3px;
+  box-shadow:0 8px 18px rgba(10,89,247,.24);
+  transition:transform .12s ease,opacity .12s ease;
+}
+.primary-btn:active{transform:scale(.985);opacity:.92;}
+.sources{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px;}
+.source-btn{
+  appearance:none;border:1px solid var(--chip-line);cursor:pointer;
+  height:44px;padding:0 4px;border-radius:12px;
+  display:flex;align-items:center;justify-content:center;gap:4px;
+  background:var(--chip-bg);color:rgba(60,60,67,.74);
+  font-size:12.5px;white-space:nowrap;
+  transition:opacity .12s ease;
+}
+.source-btn:active{opacity:.6;}
+.source-btn svg,.source-btn img{width:16px;height:16px;flex:0 0 auto;display:block;opacity:.66;}
+
+/* ---------- sections ---------- */
+.section{display:flex;flex-direction:column;min-width:0;}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.section-title{margin:0;font-size:17px;font-weight:600;letter-spacing:.1px;}
+
+/* ---------- template strip / grid ---------- */
+.strip{
+  display:flex;gap:12px;
+  overflow-x:auto;overflow-y:hidden;
+  margin:0 -18px;padding:3px 18px 5px;
+  scrollbar-width:none;
+}
+.strip::-webkit-scrollbar{display:none;}
+.tpl{
+  appearance:none;border:0;padding:0;background:none;cursor:pointer;
+  flex:0 0 auto;width:88px;
+  display:flex;flex-direction:column;align-items:center;
+}
+.thumb-frame{
+  position:relative;width:88px;height:124.45px;border-radius:10px;overflow:hidden;background:#fff;
+  box-shadow:0 1px 2px rgba(0,0,0,.06),0 7px 16px rgba(0,0,0,.08);
+  outline:2px solid transparent;outline-offset:2px;
+  transition:outline-color .12s ease,box-shadow .16s ease,transform .16s ease;
+}
+.tpl:active .thumb-frame{transform:scale(.97);}
+.tpl.selected .thumb-frame{outline-color:var(--accent);box-shadow:0 8px 18px rgba(10,89,247,.18);}
+.tpl-name{
+  margin-top:8px;font-size:12px;line-height:16px;color:var(--text-2);
+  max-width:88px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.tpl.selected .tpl-name{color:var(--accent);font-weight:500;}
+.check{
+  position:absolute;top:6px;right:6px;width:17px;height:17px;border-radius:50%;
+  background:var(--accent);color:#fff;
+  align-items:center;justify-content:center;
+  box-shadow:0 1px 4px rgba(0,0,0,.22);
+  display:none;
+}
+.tpl.selected .check{display:flex;}
+.check svg{width:10px;height:10px;display:block;}
+.lock-badge{
+  position:absolute;left:5px;top:5px;z-index:2;
+  display:flex;align-items:center;gap:2px;
+  padding:3px 4px;border-radius:6px;
+  background:rgba(255,255,255,.93);color:var(--accent);
+  font-size:9px;line-height:1;font-weight:500;
+  box-shadow:0 1px 2px rgba(0,0,0,.06);
+}
+.lock-badge svg{width:8px;height:8px;display:block;}
+
+/* ---------- recent list ---------- */
+.recent-card{
+  background:var(--surface);border-radius:18px;overflow:hidden;
+  border:1px solid rgba(255,255,255,.9);
+  box-shadow:0 1px 2px rgba(22,32,54,.04),0 8px 22px rgba(10,89,247,.055);
+}
+.recent-row{
+  appearance:none;border:0;background:transparent;cursor:pointer;
+  width:100%;display:flex;align-items:center;gap:12px;
+  padding:11px 14px;text-align:left;
+  transition:background .12s ease;
+}
+.recent-row:active{background:rgba(60,60,67,.035);}
+.mini-thumb{
+  position:relative;
+  width:42px;aspect-ratio:210/297;flex:0 0 auto;border-radius:4px;overflow:hidden;background:#fff;
+  border:1px solid rgba(0,0,0,.07);box-shadow:0 2px 6px rgba(0,0,0,.06);
+}
+.recent-text{flex:1 1 auto;min-width:0;}
+.recent-title{font-size:15px;font-weight:500;line-height:20px;color:var(--text);}
+.recent-meta{margin-top:2px;font-size:12px;line-height:16px;color:var(--text-2);}
+.recent-chevron{width:12px;height:12px;flex:0 0 auto;color:var(--text-3);}
+.recent-divider{height:1px;background:var(--chip-line);margin-left:68px;}
+
+/* ============================================================
+   Thumbnails — 420 × 594 sheets scaled by JS to frame width
+   ============================================================ */
+.sheet{
+  position:absolute;left:0;top:0;
+  width:420px;height:594px;overflow:hidden;
+  transform:scale(.209524);transform-origin:0 0;
+  background:#fff;color:#111;font-family:"KaiS",serif;
+}
+.sheet.tian,.sheet.pinyin,.sheet.bishun,.sheet.zhuyin,.sheet.blank{--gs:#F6C3C3;--gd:#F3C9C9;}
+
+/* 田字格 / 拼音格 网格 */
+.sheet-grid{
+  position:absolute;display:grid;
+  border-top:2.5px solid var(--gs);border-left:2.5px solid var(--gs);
+}
+.cell{
+  position:relative;
+  border-right:2.5px solid var(--gs);border-bottom:2.5px solid var(--gs);
+}
+.cell::before{
+  content:"";position:absolute;left:0;right:0;top:50%;
+  border-top:2px dashed var(--gd);transform:translateY(-50%);
+}
+.cell::after{
+  content:"";position:absolute;top:0;bottom:0;left:50%;
+  border-left:2px dashed var(--gd);transform:translateX(-50%);
+}
+.ch{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-family:"KaiS",serif;font-size:68px;line-height:1;color:#FF0000;padding-bottom:4px;
+}
+.ch.trace{opacity:.30;}
+
+/* 田字格描红 / 空白格 */
+.sheet.tian .sheet-grid,
+.sheet.blank .sheet-grid{left:28px;top:68px;grid-template-columns:repeat(4,91px);grid-auto-rows:91px;}
+
+/* 拼音格 */
+.py-grid{
+  position:absolute;left:48px;top:26px;
+  display:grid;grid-template-columns:repeat(3,96px);column-gap:18px;row-gap:10px;
+}
+.py-item{display:flex;flex-direction:column;align-items:center;}
+.py-word{
+  height:28px;margin-bottom:4px;
+  font-family:"PinyinSans",sans-serif;font-size:23px;line-height:28px;color:#555B66;white-space:nowrap;
+}
+.py-item .cell{width:96px;height:96px;border:2.5px solid var(--gs);}
+.py-item .ch{font-size:62px;}
+
+/* 笔顺分解 */
+.sheet.bishun .sheet-grid{left:28px;top:115px;grid-template-columns:repeat(4,91px);grid-auto-rows:91px;}
+.bishun-cell svg{position:absolute;left:9%;top:9%;width:82%;height:82%;display:block;}
+.bishun-faint{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-family:"KaiS",serif;font-size:68px;line-height:1;color:#FF0000;opacity:.16;padding-bottom:4px;
+}
+
+/* 国风诗词 */
+.sheet.guofeng{background:#F7EFE0;}
+.gf-frame{position:absolute;inset:16px;border:2px solid #E7D5B7;border-radius:2px;}
+.gf-poem{
+  position:absolute;top:62px;right:44px;height:400px;
+  display:flex;flex-direction:row-reverse;
+}
+.gf-col{
+  width:58px;height:100%;
+  display:flex;flex-direction:column;align-items:center;padding-top:14px;
+  border-left:1.5px solid #EAD9BF;
+}
+.gf-col:last-child{border-left:0;}
+.gf-col span{
+  font-family:"KaiS",serif;font-size:30px;line-height:1.9;color:#2B2A26;
+}
+.gf-title{width:50px;}
+.gf-title span{font-size:22px;line-height:2.2;color:#6E5E4A;letter-spacing:0;}
+.gf-seal{
+  position:absolute;left:40px;bottom:40px;width:34px;height:34px;border-radius:4px;
+  background:#B23A2B;color:#FBEFE0;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-family:"KaiS",serif;font-size:13px;line-height:1.12;
+}
+
+/* 注音生字簿 */
+.sheet.zhuyin{font-family:"KaiT",serif;--gs:#C9DCCB;--gd:#D6E7D8;}
+.zy-grid{
+  position:absolute;left:46px;top:95px;
+  display:grid;grid-template-columns:repeat(2,150px);column-gap:28px;row-gap:28px;
+}
+.zy-item{display:flex;gap:8px;height:116px;}
+.zy-cell{
+  position:relative;width:116px;height:116px;flex:0 0 auto;
+  border:2.5px solid var(--gs);
+}
+.zy-cell::before{
+  content:"";position:absolute;left:0;right:0;top:50%;
+  border-top:2px dashed var(--gd);transform:translateY(-50%);
+}
+.zy-cell::after{
+  content:"";position:absolute;top:0;bottom:0;left:50%;
+  border-left:2px dashed var(--gd);transform:translateX(-50%);
+}
+.zy-ch{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-family:"KaiT",serif;font-size:74px;line-height:1;color:#1C1C1E;padding-bottom:4px;
+}
+.zy-reading{
+  width:26px;height:116px;flex:0 0 auto;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-family:"KaiT",serif;font-size:21px;line-height:1.12;color:#1C1C1E;
+}
+.zy-tone{height:15px;font-size:17px;line-height:15px;align-self:flex-end;margin-right:-1px;}
+
+/* 最近字帖小图：2×2 田字格 */
+.sheet.mini-tian .sheet-grid{left:60px;top:117px;grid-template-columns:repeat(2,150px);grid-auto-rows:150px;--gs:#F6C3C3;--gd:#F3C9C9;}
+.sheet.mini-tian .ch{font-size:104px;}
+
+/* 最近字帖小图：国风（简化版，保证小尺寸下可辨认） */
+.sheet.mini-guofeng{background:#F7EFE0;}
+.mg-frame{position:absolute;inset:26px;border:3px solid #E7D5B7;}
+.mg-poem{
+  position:absolute;inset:70px 60px 60px;
+  display:flex;flex-direction:row-reverse;align-items:center;justify-content:center;gap:34px;
+}
+.mg-col{display:flex;flex-direction:column;align-items:center;}
+.mg-col span{font-family:"KaiS",serif;font-size:92px;line-height:1.32;color:#2B2A26;}
+.mg-seal{
+  position:absolute;left:48px;bottom:48px;width:40px;height:40px;border-radius:5px;
+  background:#B23A2B;color:#FBEFE0;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-family:"KaiS",serif;font-size:15px;line-height:1.1;
+}
+
+/* ---------- pointer hover (desktop preview only) ---------- */
+@media (hover:hover){
+  .tpl:hover .thumb-frame{transform:translateY(-2px);}
+  .icon-tile:hover{background:#fff;}
+  .source-btn:hover{background:rgba(60,60,67,.075);}
+  .recent-row:hover{background:rgba(60,60,67,.025);}
+  .primary-btn:hover{filter:brightness(1.03);}
+  .link-btn:hover{opacity:.78;}
+}
+
+/* ============================================================
+   平板 / 桌面：≥600 限制宽度单栏（内容 640 居中），模板 3 列网格
+   ============================================================ */
+@media (min-width:600px){
+  .app{max-width:688px;padding-left:24px;padding-right:24px;}
+  .app-header{padding-top:calc(16px + env(safe-area-inset-top));padding-bottom:10px;}
+  .content{padding-top:6px;gap:24px;}
+
+  .current-card{padding:20px 20px 18px;border-radius:24px;}
+  .card-title{font-size:16px;}
+  .card-sub{font-size:13px;line-height:18px;}
+  .tiles{gap:8px;margin-top:14px;}
+  .tile{font-size:28px;border-radius:14px;padding-bottom:2px;}
+  .primary-btn{height:56px;margin-top:16px;border-radius:18px;}
+  .sources{gap:8px;margin-top:14px;}
+  .source-btn{height:46px;border-radius:13px;font-size:13px;gap:5px;}
+  .source-btn svg,.source-btn img{width:17px;height:17px;}
+
+  .section-head{margin-bottom:12px;}
+  .section-title{font-size:18px;}
+  .link-btn{font-size:15px;}
+
+  .strip{
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:18px 16px;overflow:visible;margin:0;padding:0;
+  }
+  .tpl{width:auto;}
+  .thumb-frame{
+    width:100%;height:auto;aspect-ratio:210/297;border-radius:14px;
+    box-shadow:0 2px 4px rgba(0,0,0,.05),0 10px 22px rgba(0,0,0,.08);
+  }
+  .tpl-name{margin-top:9px;font-size:13px;line-height:18px;max-width:none;}
+  .check{width:20px;height:20px;top:8px;right:8px;}
+  .check svg{width:12px;height:12px;}
+  .lock-badge{font-size:10px;padding:4px 5px;top:7px;left:7px;gap:3px;border-radius:7px;}
+  .lock-badge svg{width:9px;height:9px;}
+
+  .recent-card{border-radius:20px;}
+  .recent-row{padding:13px 16px;gap:14px;}
+  .mini-thumb{width:48px;border-radius:5px;}
+  .recent-title{font-size:16px;line-height:21px;}
+  .recent-meta{font-size:13px;line-height:17px;}
+  .recent-chevron{width:13px;height:13px;}
+  .recent-divider{margin-left:78px;}
+}
+
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="app-header">
+    <div class="header-left">
+      <button class="icon-tile" type="button" aria-label="返回">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5 8 12l6.5 7"/></svg>
+      </button>
+    </div>
+    <h1>字帖</h1>
+    <div class="header-right">
+      <button class="icon-tile" type="button" aria-label="历史字帖">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 12a8.4 8.4 0 1 0 2.5-6"/><path d="M3.2 3.9v4.2h4.2"/><path d="M12 7.4V12l3.3 2"/></svg>
+      </button>
+      <button class="icon-tile" type="button" aria-label="默认版式设置">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.1"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.56-1.03 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.08a1.7 1.7 0 0 0 1.03-1.56V2a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.08c.14.45.5.81.96.96H21a2 2 0 1 1 0 4h-.09c-.46.15-.82.51-.96.96Z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="content">
+    <!-- 当前字列 -->
+    <section class="current-card" aria-labelledby="currentTitle">
+      <div class="card-head">
+        <h2 class="card-title" id="currentTitle">这次练这些字</h2>
+        <button class="link-btn" type="button">更换</button>
+      </div>
+      <div class="card-sub">来自练字字列 · 8 个字</div>
+      <div class="tiles" id="tiles" aria-label="当前练字字列"></div>
+      <button class="primary-btn" type="button">生成字帖</button>
+      <div class="sources">
+        <button class="source-btn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6.5h12M8 12h12M8 17.5h12"/><circle cx="4" cy="6.5" r="1.15" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="1.15" fill="currentColor" stroke="none"/><circle cx="4" cy="17.5" r="1.15" fill="currentColor" stroke="none"/></svg>
+          汉字本
+        </button>
+        <button class="source-btn" type="button">
+          <img src="assets/icons/ic_pinyin.svg" alt="">
+          拼音
+        </button>
+        <button class="source-btn" type="button">
+          <img src="assets/icons/ic_bushou.svg" alt="">
+          部首
+        </button>
+        <button class="source-btn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5H6a2 2 0 0 0-2 2v11.5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V12"/><path d="M16.4 3.9a1.7 1.7 0 0 1 2.4 0l1.3 1.3a1.7 1.7 0 0 1 0 2.4l-8.6 8.6-4.2.9.9-4.2 8.2-9Z"/></svg>
+          输入文字
+        </button>
+      </div>
+    </section>
+
+    <!-- 版式 -->
+    <section class="section templates-section" aria-labelledby="tplTitle">
+      <div class="section-head">
+        <h2 class="section-title" id="tplTitle">版式</h2>
+        <button class="link-btn small" type="button">
+          全部模板
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>
+        </button>
+      </div>
+      <div class="strip" id="strip" role="group" aria-label="字帖版式"></div>
+    </section>
+
+    <!-- 最近字帖 -->
+    <section class="section recent-section" aria-labelledby="recentTitle">
+      <div class="section-head">
+        <h2 class="section-title" id="recentTitle">最近字帖</h2>
+        <button class="link-btn small" type="button">
+          全部
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>
+        </button>
+      </div>
+      <div class="recent-card">
+        <button class="recent-row" type="button">
+          <div class="mini-thumb" data-sheet="miniTian"></div>
+          <div class="recent-text">
+            <div class="recent-title">春天花草</div>
+            <div class="recent-meta">A4 · 2 页 · 田字格描红 · 刚刚</div>
+          </div>
+          <svg class="recent-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>
+        </button>
+        <div class="recent-divider"></div>
+        <button class="recent-row" type="button">
+          <div class="mini-thumb" data-sheet="guofeng"></div>
+          <div class="recent-text">
+            <div class="recent-title">静夜思</div>
+            <div class="recent-meta">A4 · 1 页 · 国风诗词 · 昨天</div>
+          </div>
+          <svg class="recent-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>
+        </button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="assets/yong.js"></script>
+<script>
+(function () {
+  const CURRENT = "华典中文笔顺笔画".split("");
+
+  const TIAN_POEM = "春眠不觉晓处处闻啼鸟夜来风雨声花落知多少".split("");
+  const PINYIN_ITEMS = [
+    ["春", "chūn"], ["眠", "mián"], ["不", "bù"],
+    ["觉", "jué"], ["晓", "xiǎo"], ["处", "chù"],
+    ["处", "chù"], ["闻", "wén"], ["啼", "tí"],
+    ["鸟", "niǎo"], ["夜", "yè"], ["来", "lái"],
+  ];
+  const ZHUYIN_ITEMS = [
+    { ch: "春", zy: ["ㄔ", "ㄨ", "ㄣ"], tone: "" },
+    { ch: "天", zy: ["ㄊ", "ㄧ", "ㄢ"], tone: "" },
+    { ch: "花", zy: ["ㄏ", "ㄨ", "ㄚ"], tone: "" },
+    { ch: "草", zy: ["ㄘ", "ㄠ"], tone: "ˇ" },
+  ];
+  const GF_LINES = ["床前明月光", "疑是地上霜", "举头望明月", "低头思故乡"];
+  const MINI_CHARS = "春天花草".split("");
+
+  function cells(chars, opts = {}) {
+    return chars.map((ch, i) => {
+      let inner = "";
+      if (ch) {
+        let cls = "ch";
+        if (opts.ink) cls += " ink";
+        else if (!(opts.solidFirst && i === 0)) cls += " trace";
+        inner = `<span class="${cls}">${ch}</span>`;
+      }
+      return `<div class="cell">${inner}</div>`;
+    }).join("");
+  }
+
+  function tianSheet() {
+    return `<div class="sheet tian"><div class="sheet-grid">${cells(TIAN_POEM, { solidFirst: true })}</div></div>`;
+  }
+
+  function blankSheet() {
+    let out = "";
+    for (let i = 0; i < 20; i++) out += `<div class="cell"></div>`;
+    return `<div class="sheet blank"><div class="sheet-grid">${out}</div></div>`;
+  }
+
+  function yongSvg(completed) {
+    const paths = window.YONG_STROKES.map((d, i) =>
+      `<path d="${d}" fill="${i < completed ? "#222222" : "#F2C5C5"}"></path>`).join("");
+    return `<svg viewBox="-40 -40 1104 1104" aria-hidden="true"><g transform="translate(0,900) scale(1,-1)">${paths}</g></svg>`;
+  }
+
+  function bishunSheet() {
+    const total = window.YONG_STROKES.length;
+    let out = "";
+    for (let i = 0; i < 16; i++) {
+      let inner = "";
+      if (i < 4) inner = `<div class="bishun-cell">${yongSvg(i + 1)}</div>`;
+      else if (i === 4) inner = `<div class="bishun-cell">${yongSvg(total)}</div>`;
+      else inner = `<span class="bishun-faint">永</span>`;
+      out += `<div class="cell">${inner}</div>`;
+    }
+    return `<div class="sheet bishun"><div class="sheet-grid">${out}</div></div>`;
+  }
+
+  function pinyinSheet() {
+    const items = PINYIN_ITEMS.map(([ch, py], i) => `
+      <div class="py-item">
+        <div class="py-word">${py}</div>
+        <div class="cell"><span class="ch${i === 0 ? "" : " trace"}">${ch}</span></div>
+      </div>`).join("");
+    return `<div class="sheet pinyin"><div class="py-grid">${items}</div></div>`;
+  }
+
+  function guofengSheet() {
+    const cols = GF_LINES.map(line =>
+      `<div class="gf-col">${line.split("").map(c => `<span>${c}</span>`).join("")}</div>`).join("");
+    const title = `<div class="gf-col gf-title">${"静夜思".split("").map(c => `<span>${c}</span>`).join("")}</div>`;
+    return `<div class="sheet guofeng">
+      <div class="gf-frame"></div>
+      <div class="gf-poem">${title}${cols}</div>
+      <div class="gf-seal"><span>华</span><span>典</span></div>
+    </div>`;
+  }
+
+  function zhuyinSheet() {
+    const items = ZHUYIN_ITEMS.map(({ ch, zy, tone }) => `
+      <div class="zy-item">
+        <div class="zy-cell"><span class="zy-ch">${ch}</span></div>
+        <div class="zy-reading">${tone ? `<span class="zy-tone">${tone}</span>` : ""}${zy.map(s => `<span>${s}</span>`).join("")}</div>
+      </div>`).join("");
+    const blanks = `
+      <div class="zy-item"><div class="zy-cell"></div><div class="zy-reading"></div></div>
+      <div class="zy-item"><div class="zy-cell"></div><div class="zy-reading"></div></div>`;
+    return `<div class="sheet zhuyin"><div class="zy-grid">${items}${blanks}</div></div>`;
+  }
+
+  function miniTianSheet() {
+    return `<div class="sheet mini-tian"><div class="sheet-grid">${cells(MINI_CHARS, { solidFirst: true })}</div></div>`;
+  }
+
+  function miniGuofengSheet() {
+    const col = (txt) => `<div class="mg-col">${txt.split("").map(c => `<span>${c}</span>`).join("")}</div>`;
+    return `<div class="sheet mini-guofeng">
+      <div class="mg-frame"></div>
+      <div class="mg-poem">${col("明月")}${col("故乡")}</div>
+      <div class="mg-seal"><span>华</span><span>典</span></div>
+    </div>`;
+  }
+
+  /* 当前字列 */
+  document.getElementById("tiles").innerHTML =
+    CURRENT.map(ch => `<div class="tile">${ch}</div>`).join("");
+
+  /* 版式：手机横滑，平板 3 列网格 */
+  const TEMPLATES = [
+    { id: "tian", name: "田字格描红", sheet: tianSheet(), selected: true },
+    { id: "bishun", name: "笔顺分解", sheet: bishunSheet() },
+    { id: "pinyin", name: "拼音格", sheet: pinyinSheet() },
+    { id: "guofeng", name: "国风诗词", sheet: guofengSheet(), member: true },
+    { id: "zhuyin", name: "注音生字簿", sheet: zhuyinSheet() },
+    { id: "blank", name: "空白格", sheet: blankSheet() },
+  ];
+
+  const strip = document.getElementById("strip");
+  strip.innerHTML = TEMPLATES.map(t => `
+    <button class="tpl${t.selected ? " selected" : ""}" type="button" aria-pressed="${t.selected ? "true" : "false"}" data-id="${t.id}">
+      <span class="thumb-frame">
+        ${t.sheet}
+        ${t.member ? `<span class="lock-badge"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5Zm-3 8V7a3 3 0 1 1 6 0v3H9Z"/></svg>会员</span>` : ""}
+        <span class="check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.3 4.3L19 7"/></svg></span>
+      </span>
+      <span class="tpl-name">${t.name}</span>
+    </button>`).join("");
+
+  strip.addEventListener("click", (e) => {
+    const btn = e.target.closest(".tpl");
+    if (!btn || btn.classList.contains("selected")) return;
+    strip.querySelectorAll(".tpl").forEach(el => {
+      el.classList.remove("selected");
+      el.setAttribute("aria-pressed", "false");
+    });
+    btn.classList.add("selected");
+    btn.setAttribute("aria-pressed", "true");
+  });
+
+  /* 最近字帖缩略图 */
+  const sheets = { miniTian: miniTianSheet(), guofeng: miniGuofengSheet() };
+  document.querySelectorAll(".mini-thumb").forEach(el => {
+    el.innerHTML = sheets[el.dataset.sheet] || "";
+  });
+
+  /* 缩略图内部 420×594 纸面按容器宽度等比缩放（手机 / 平板统一） */
+  function fitSheets() {
+    document.querySelectorAll(".thumb-frame, .mini-thumb").forEach(frame => {
+      const sheet = frame.querySelector(".sheet");
+      if (!sheet) return;
+      const w = frame.clientWidth;
+      if (w > 0) sheet.style.transform = `scale(${w / 420})`;
+    });
+  }
+  fitSheets();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitSheets);
+  window.addEventListener("resize", fitSheets);
+  if (window.ResizeObserver) {
+    const ro = new ResizeObserver(fitSheets);
+    ro.observe(strip);
+    const recent = document.querySelector(".recent-card");
+    if (recent) ro.observe(recent);
+  }
+})();
+</script>
+</body>
+</html>
